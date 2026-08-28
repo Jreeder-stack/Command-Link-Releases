@@ -1,0 +1,29 @@
+name: Temporary municipality transfer
+
+on:
+  push:
+    branches: [municipality-transfer]
+    paths:
+      - '.github/workflows/municipality-transfer.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download validated public municipality dataset
+        run: |
+          curl --retry 3 --fail --location --silent --show-error \
+            -o municipality_upload_csvs.zip \
+            https://litter.catbox.moe/3rmcrx.zip
+          echo '5816b4aa3f2f5cdc3e442496dbc915cc6ce8bdc3a1b7cce3334bb495a32aa5cc  municipality_upload_csvs.zip' | sha256sum -c -
+      - name: Commit transfer file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add municipality_upload_csvs.zip
+          git commit -m "Add temporary validated municipality dataset"
+          git push origin HEAD:municipality-transfer
